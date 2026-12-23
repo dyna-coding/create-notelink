@@ -1,4 +1,3 @@
-import type { UserResponse } from "@/types/user.types";
 import type { ApiNote } from "@/types/api.types";
 import {
     getAllUsers,
@@ -24,6 +23,9 @@ export function registerUserRoutes(api: ApiNote) {
         description: "Get a list of all users",
         summary: "List users",
         responses: {
+            403: {
+                description: "Forbidden - Only admins can access other users",
+            },
             200: {
                 description: "Success - Returns array of users",
                 schema: {
@@ -53,6 +55,7 @@ export function registerUserRoutes(api: ApiNote) {
                 required: false,
             },
         ],
+        requiresAuth: true,
         tags: ["Users"],
     });
 
@@ -63,6 +66,9 @@ export function registerUserRoutes(api: ApiNote) {
         description: "Get a single user by ID",
         summary: "Get user",
         responses: {
+            403: {
+                description: "Forbidden - Only admins can access other users",
+            },
             200: {
                 description: "Success - Returns user object",
                 schema: {
@@ -88,6 +94,7 @@ export function registerUserRoutes(api: ApiNote) {
                 required: true,
             },
         ],
+        requiresAuth: true,
         tags: ["Users"],
     });
 
@@ -98,6 +105,9 @@ export function registerUserRoutes(api: ApiNote) {
         description: "Create a new user",
         summary: "Create user",
         responses: {
+            403: {
+                description: "Forbidden - Only admins can access other users",
+            },
             201: {
                 description: "Created - Returns newly created user",
                 schema: {
@@ -125,6 +135,7 @@ export function registerUserRoutes(api: ApiNote) {
             "email": "string",
             "password": "string",
         },
+        requiresAuth: true,
         tags: ["Users"],
     });
 
@@ -135,6 +146,9 @@ export function registerUserRoutes(api: ApiNote) {
         description: "Update an existing user",
         summary: "Update user",
         responses: {
+            403: {
+                description: "Forbidden - Only admins can access other users",
+            },
             200: {
                 description: "Success - Returns updated user",
                 schema: {
@@ -164,7 +178,8 @@ export function registerUserRoutes(api: ApiNote) {
             "name": "string",
             "email": "string",
             "password": "string",
-        } as Partial<UserResponse>,
+        },
+        requiresAuth: true,
         tags: ["Users"],
     });
 
@@ -175,6 +190,9 @@ export function registerUserRoutes(api: ApiNote) {
         description: "Delete a user",
         summary: "Delete user",
         responses: {
+            403: {
+                description: "Forbidden - Only admins can access other users",
+            },
             200: {
                 description: "Success - User deleted",
             },
@@ -192,6 +210,7 @@ export function registerUserRoutes(api: ApiNote) {
                 required: true,
             },
         ],
+        requiresAuth: true,
         tags: ["Users"],
     });
 }

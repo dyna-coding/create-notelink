@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 
+import { randomBytes } from "crypto";
 import { existsSync, mkdirSync, readdirSync, statSync } from "fs";
 import { join, resolve } from "path";
-import { copyFileSync, readFileSync, writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 
 const args = process.argv.slice(2);
 const projectName = args[0] || "my-notelink-app";
@@ -49,11 +50,26 @@ function copyDirectory(src: string, dest: string) {
 try {
   copyDirectory(templateDir, targetDir);
   
-  // Copy .env.example to .env
+  // Create .env from .env.example with a unique JWT secret and demo password
   const envExamplePath = join(targetDir, ".env.example");
   const envPath = join(targetDir, ".env");
   if (existsSync(envExamplePath)) {
-    copyFileSync(envExamplePath, envPath);
+    const jwtSecret = randomBytes(32).toString("base64url");
+    const seedPassword = randomBytes(12).toString("base64url");
+    const env = readFileSync(envExamplePath, "utf-8")
+      .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${jwtSecret}`)
+      .replace(/^SEED_PASSWORD=.*$/m, `SEED_PASSWORD=${seedPassword}`);
+    writeFileSync(envPath, env, { mode: 0o600 });
+  }
+
+  // npm leaves .gitignore files out of published packages, so make sure the
+  // new project has one: .env now holds a real secret
+  const gitignorePath = join(targetDir, ".gitignore");
+  if (!existsSync(gitignorePath)) {
+    writeFileSync(
+      gitignorePath,
+      "node_modules\ndist\n.env\n.env.local\n*.log\n.DS_Store\n",
+    );
   }
   
   console.log("✅ Project created successfully!\n");
@@ -61,6 +77,7 @@ try {
   console.log(`   cd ${projectName}`);
   console.log("   bun install");
   console.log("   bun dev\n");
+  console.log("🔑 Demo login: john@example.com, with SEED_PASSWORD from .env\n");
   console.log("📚 Your API documentation will be available at http://localhost:8080/swagger");
   
 } catch (error) {

@@ -18,13 +18,34 @@ export const apiConfig = {
   customMiddleware: [
     setupLoggingMiddleware,
     setupRequestIdMiddleware,
-    setupRateLimitMiddleware(100, 60000),
+    setupRateLimitMiddleware(100, 60000, Number(process.env.TRUSTED_PROXIES) || 0),
   ] as CustomMiddleware[],
 };
 
+/** Secrets that shipped in earlier versions of this template and are public knowledge */
+const KNOWN_INSECURE_SECRETS = [
+  "my-secret-key",
+  "your-super-secret-jwt-key-change-this-in-production",
+];
+
+const MIN_SECRET_LENGTH = 32;
+
 /**
- * Get JWT secret from environment or use default
+ * Get JWT secret from environment.
+ * Throws if it is missing, too short or publicly known, because anyone who
+ * knows the secret can forge login tokens.
  */
 export const getJwtSecret = (): string => {
-  return process.env.JWT_SECRET || "my-secret-key";
+  const secret = process.env.JWT_SECRET?.trim();
+  if (
+    !secret ||
+    secret.length < MIN_SECRET_LENGTH ||
+    KNOWN_INSECURE_SECRETS.includes(secret)
+  ) {
+    throw new Error(
+      `JWT_SECRET must be set to a private random value of at least ${MIN_SECRET_LENGTH} characters. ` +
+        "Generate one with: openssl rand -base64 32",
+    );
+  }
+  return secret;
 };

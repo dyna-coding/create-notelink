@@ -6,16 +6,23 @@ import type { Elysia } from "elysia";
  */
 export function setupRateLimitMiddleware(
   maxRequests: number = 100,
-  windowMs: number = 60000 // 1 minute
+  windowMs: number = 60000, // 1 minute
+  trustedProxies: number = 0 // Reverse proxies in front of the app
 ): (app: Elysia) => void {
   // Store request counts per IP
   const requestCounts = new Map<string, { count: number; resetTime: number }>();
 
   return (app: Elysia): void => {
-    app.onBeforeHandle(({ request, set }) => {
+    app.onBeforeHandle(({ request, set, server }) => {
       // Get client IP from headers or connection
+      // X-Forwarded-For can be faked by clients, so only the entry added by
+      // our own outermost proxy is used
       const forwarded = request.headers.get("x-forwarded-for");
-      const ip = forwarded ? forwarded.split(",")[0] : "unknown";
+      const hops = forwarded?.split(",").map((entry) => entry.trim()) ?? [];
+      const ip =
+        (trustedProxies > 0 && hops[hops.length - trustedProxies]) ||
+        server?.requestIP(request)?.address ||
+        "unknown";
 
       const now = Date.now();
       const record = requestCounts.get(ip);
