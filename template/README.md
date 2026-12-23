@@ -46,6 +46,6 @@ Visit `http://localhost:8080/doc-api` to view the auto-generated API documentati
 
 ## Learn More
 
-- [NoteLink Documentation](https://github.com/your-org/notelink)
+- [NoteLink Documentation](https://github.com/dyna-coding/notelink-bun)
 - [Bun Documentation](https://bun.sh/docs)
 - [ElysiaJS Documentation](https://elysiajs.com)
