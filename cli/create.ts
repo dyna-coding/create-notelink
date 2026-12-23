@@ -78,7 +78,7 @@ try {
   console.log("   bun install");
   console.log("   bun dev\n");
   console.log("🔑 Demo login: john@example.com, with SEED_PASSWORD from .env\n");
-  console.log("📚 Your API documentation will be available at http://localhost:8080/swagger");
+  console.log("📚 Your API documentation will be available at http://localhost:8080/doc-api");
   
 } catch (error) {
   console.error("❌ Error creating project:", error);

@@ -50,7 +50,7 @@ jobs:
         run: |
           npm version ${{ github.event.inputs.version }} -m "chore: bump version to %s"
           echo "new_version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-          git push origin main --tags
+          git push origin master --tags
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
