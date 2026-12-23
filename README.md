@@ -24,7 +24,7 @@ bun install
 bun dev
 ```
 
-Your API documentation will be available at http://localhost:8080/doc-api
+Your API documentation will be available at http://localhost:8080/api-docs
 
 ## What's Included
 

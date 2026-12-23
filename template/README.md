@@ -42,7 +42,7 @@ src/
 
 ## Documentation
 
-Visit `http://localhost:8080/doc-api` to view the auto-generated API documentation.
+Visit `http://localhost:8080/api-docs` to view the auto-generated API documentation.
 
 ## Learn More
 
